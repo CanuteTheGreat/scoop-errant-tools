@@ -62,8 +62,8 @@ def check(path):
             assert os.path.isfile(exe), f"bin {src} not in the archive"
             p = subprocess.run([sys.executable, exe, "--help"], capture_output=True, text=True, timeout=60, cwd=work)
             if "boto3" in m.get("notes", ""):
-                # its notes tell the user to pip install boto3; without it the tool must say so, not crash
-                assert p.returncode == 2 and "requires boto3" in p.stderr and "Traceback" not in p.stderr, \
+                # its notes tell the user to pip install boto3; --help must still work without it (no crash)
+                assert p.returncode == 0 and "--fail-on" in p.stdout and "Traceback" not in p.stderr, \
                     f"{src} without boto3 exited {p.returncode}: {p.stderr[-300:]}"
             else:
                 assert p.returncode == 0 and "usage" in (p.stdout + p.stderr).lower(), \
